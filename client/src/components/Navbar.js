@@ -1,0 +1,1 @@
+import React from 'react';export default function Navbar({user,onLogout}){return <header className="nav"><strong>3-Tier User Manager</strong><span>{user.name} ({user.role}) <button onClick={onLogout}>Logout</button></span></header>}

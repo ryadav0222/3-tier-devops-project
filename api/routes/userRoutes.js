@@ -1,0 +1,1 @@
+const r=require('express').Router();const c=require('../controllers/userController');const auth=require('../middleware/authMiddleware');const role=require('../middleware/roleMiddleware');r.use(auth);r.get('/',c.list);r.get('/:id',c.get);r.post('/',c.create);r.put('/:id',role('admin'),c.update);r.delete('/:id',role('admin'),c.remove);module.exports=r;

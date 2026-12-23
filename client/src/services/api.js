@@ -1,0 +1,2 @@
+const BASE=process.env.REACT_APP_API_URL||'http://localhost:5000/api';
+export async function request(path,{token,...options}={}){let res;try{res=await fetch(BASE+path,{...options,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...options.headers}})}catch{throw Error('Unable to connect to API')};const data=await res.json().catch(()=>({}));if(!res.ok)throw Error(data.message||'Request failed');return data;}

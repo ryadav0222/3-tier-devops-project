@@ -1,0 +1,4 @@
+import React,{useState} from 'react';import {request} from '../services/api';
+export default function Login({onLogin,onSwitch}){const[email,setEmail]=useState(''),[password,setPassword]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+async function submit(e){e.preventDefault();setBusy(true);setError('');try{onLogin(await request('/auth/login',{method:'POST',body:JSON.stringify({email,password})}))}catch(e){setError(e.message)}finally{setBusy(false)}}
+return <section className="card narrow"><h2>Login</h2><form onSubmit={submit}><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)}/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><button disabled={busy}>Login</button></form>{error&&<p role="alert" className="error">{error}</p>}<p>New user? <button className="link" onClick={onSwitch}>Register</button></p></section>}
