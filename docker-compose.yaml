@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: YourStrongPasswordHere
+      MYSQL_DATABASE: three_tier_db
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
+
+  backend:
+    build: ./api
+    container_name: backend-api
+    environment:
+      DB_HOST: mysql
+      DB_USER: three_tier_app
+      DB_PASSWORD: YourStrongPasswordHere
+      DB_NAME: three_tier_db
+      JWT_SECRET: srdevopsRohitYadavSuperSecretKey
+      RESET_ADMIN_PASS: 'true'
+    depends_on:
+      - mysql
+    ports:
+      - "5000:5000"
+
+  frontend:
+    build: ./client
+    container_name: frontend-react
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
