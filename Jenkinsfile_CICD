@@ -1,0 +1,69 @@
+pipeline {
+    agent any
+    tools {
+        nodejs 'NodeJS23'
+    }
+    environment{
+		SCANNER_HOME = tool 'sonar-scanner'
+	}
+    stages {
+        stage('Git Checkout') {
+            steps {
+                git branch: 'main', credentialsId: 'git-cred', url: 'https://github.com/ryadav0222/3-tier-devops-project.git'
+            }
+        }
+        stage('Frontend Complilation') {
+            steps {
+                dir('client') {
+                    sh ''' npm ci
+                        CI=true npm run build '''
+                }
+            }
+        }
+        stage('Backend Complilation') {
+            steps {
+                dir('api') {
+                    sh '''
+                        find . -path './node_modules' -prune -o \
+                        -name "*.js" -type f -exec node --check {} +
+                    '''
+                }
+            }
+        }
+        stage('GitLeaks Scan') {
+            steps {
+                sh '''
+                    gitleaks detect \
+                    --source . \
+                    --redact \
+                    --exit-code 1
+                '''
+            }
+        }
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('sonar') {
+                    sh '''
+                        "$SCANNER_HOME/bin/sonar-scanner" \
+                        -Dsonar.projectName=NodeJs-Project \
+                        -Dsonar.projectKey=NodeJs-Project \
+                        -Dsonar.sources=client/src,api \
+                        -Dsonar.exclusions=**/node_modules/**,**/build/**
+                    '''
+                }
+            }
+        }
+        stage('Quality Gate Check') {
+            steps {
+                timeout(time: 1, unit: 'HOURS') {
+					waitForQualityGate abortPipeline: false, credentialsId: 'sonar-token'
+				}
+            }
+        }
+        stage('Trivy FS Scan') {
+            steps {
+                sh 'trivy fs --format table -o trivy-fs-report.html .'
+            }
+        }
+    }
+}
